@@ -189,10 +189,10 @@ export const handler = schedule('@hourly', async () => {
                    <p style="font:400 15px/24px Helvetica,Arial,sans-serif;color:#334155;">
                      ${lead.phone || ''} · ${lead.email || ''}<br>${lead.service_type || ''}
                    </p>
-                   <p><a href="https://danycleanpro.com/admin/dashboard/leads">Open the dashboard</a></p>`,
+                   <p><a href="https://untitled-3907.ai.studio">Open the calculator</a></p>`,
             text: `${rule.describe(lead)} for ${Math.floor(hoursSince(since))} hours and is still marked "new".\n`
                 + `${lead.phone || ''} · ${lead.email || ''}\n`
-                + `https://danycleanpro.com/admin/dashboard/leads`,
+                + `Open the calculator: https://untitled-3907.ai.studio`,
           })
         : await sendClientEmail(rule.kind as ClientEmailKind, lead);
 

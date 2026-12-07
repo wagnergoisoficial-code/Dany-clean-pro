@@ -98,7 +98,7 @@ export function buildLeadEmail(lead: LeadEmailPayload) {
     '',
     ...body.map(([label, value]) => `${label}: ${value}`),
     '',
-    'Open the dashboard: https://danycleanpro.com/admin/dashboard/leads',
+    'Open the calculator: https://untitled-3907.ai.studio',
   ].join('\n');
 
   const html = `<!doctype html>
@@ -128,9 +128,9 @@ export function buildLeadEmail(lead: LeadEmailPayload) {
           </table>
           <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:28px;">
             <tr><td style="background:#2563eb;">
-              <a href="https://danycleanpro.com/admin/dashboard/leads"
+              <a href="https://untitled-3907.ai.studio"
                  style="display:inline-block;padding:14px 28px;font:700 12px/16px Helvetica,Arial,sans-serif;letter-spacing:0.12em;text-transform:uppercase;color:#ffffff;text-decoration:none;">
-                Open in dashboard
+                Open in calculator
               </a>
             </td></tr>
           </table>
