@@ -17,6 +17,12 @@ sem mexer em mais nada.
 
 ---
 
+> **Atualização 2026-12-07:** o site agora usa **só o (218) 357-5938**, para
+> ligações e SMS. A IA de SMS está desligada (`SMS_AI_REPLY` vazio): os textos
+> ficam salvos no lead e a Dany responde pela calculadora (aba Conversas SMS).
+> Os leads do site aparecem na calculadora pela rota `/api/leads-feed`
+> (chave `LEADS_FEED_KEY`). O texto abaixo descreve a configuração antiga.
+
 ## Dois números: um para ligar, um para SMS
 
 | Número | Para quê | Quem atende |
