@@ -174,6 +174,13 @@
     scroll-behavior: smooth;
   }
 
+  /* Dragging past the end of the page on an iPhone pulled up a tall white
+     sheet under the dark footer (the rubber-band bounce shows the empty
+     canvas). The page now simply stops at its last line. */
+  html, body {
+    overscroll-behavior-y: none;
+  }
+
   body {
     @apply bg-surface font-sans text-ink-muted antialiased;
   }
