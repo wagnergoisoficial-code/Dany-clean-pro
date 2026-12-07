@@ -562,7 +562,7 @@ export default function TermsAndConditions() {
                   <p className="text-ink text-label-md sm:text-sm uppercase font-mono">DANY CLEAN PRO OPERATIONS</p>
                   <p className="text-xs sm:text-sm">Headquartered in Connecticut, United States</p>
                   <p className="text-xs sm:text-sm">Phone: <a href="tel:+12183575938" className="text-accent hover:underline font-semibold font-mono">+1 (218) 357-5938</a></p>
-                  <p className="text-xs sm:text-sm">Text (SMS only): <a href={`sms:${SMS_NUMBER}`} className="text-accent hover:underline font-semibold font-mono">{SMS_NUMBER_DISPLAY}</a></p>
+                  <p className="text-xs sm:text-sm">Text: <a href={`sms:${SMS_NUMBER}`} className="text-accent hover:underline font-semibold font-mono">{SMS_NUMBER_DISPLAY}</a></p>
                   <p className="text-xs sm:text-sm">Email: <a href="mailto:danycleanenpro@gmail.com" className="text-accent hover:underline font-semibold">danycleanenpro@gmail.com</a></p>
                   <p className="text-xs sm:text-sm">Website: <a href="https://ais-pre-4fnvpzw3cvjvt7ikeaspo5-19020320692.us-west2.run.app" className="text-accent hover:underline font-mono">Dany Clean Pro Portal</a></p>
                 </div>

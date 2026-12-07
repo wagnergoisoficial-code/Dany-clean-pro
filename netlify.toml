@@ -153,6 +153,12 @@
   force = true
 
 [[redirects]]
+  from = "/api/leads-feed"
+  to = "/.netlify/functions/leads-feed"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/api/chat-lead"
   to = "/.netlify/functions/chat-lead"
   status = 200

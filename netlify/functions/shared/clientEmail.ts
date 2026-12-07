@@ -12,7 +12,7 @@ import { sendMail, MailMessage } from './leadEmail';
 
 const SITE = 'https://danycleanpro.com';
 const PHONE = '(218) 357-5938';
-const TEXT = '(475) 341-3699';   // SMS only — a call there is not answered
+const TEXT = '(218) 357-5938';   // same number for calls and texts
 const INBOX = 'danycleanenpro@gmail.com';
 
 export type ClientEmailKind = 'confirmation' | 'quote_followup' | 'review_request' | 'winback';

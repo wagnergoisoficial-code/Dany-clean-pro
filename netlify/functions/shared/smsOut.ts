@@ -6,14 +6,13 @@
  * empresa, nem um número onde responder. Uma linha de texto fecha essa lacuna,
  * e dá-lhe um fio de conversa que ela própria pode puxar.
  *
- * Sai do (475) 341-3699, o número só de SMS, e não do (218), que é a linha de
- * voz. É por isso que não lê TWILIO_PHONE_NUMBER: no Netlify ele guarda o
- * número das ligações, e a resposta do cliente cairia num número que não lê
- * mensagens. Respondida no (475), a mensagem chega ao /api/sms.
+ * Sai do (218) 357-5938, que agora é o número de ligações E de SMS. A resposta
+ * do cliente cai nesse número e a Dany responde pela calculadora (aba Conversas
+ * SMS). TWILIO_SMS_NUMBER no Netlify, se existir, ainda manda no remetente.
  */
 import twilio from 'twilio';
 
-const SMS_LINE = '+14753413699';
+const SMS_LINE = '+12183575938';
 
 export async function sendSms(to: string, body: string): Promise<{ sent: boolean; error?: string }> {
   const sid = process.env.TWILIO_ACCOUNT_SID;

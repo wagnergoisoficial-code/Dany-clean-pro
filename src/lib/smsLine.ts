@@ -1,14 +1,13 @@
 /**
  * The number customers text.
  *
- * Calls and texts live on two different numbers. (218) 357-5938 is the office
- * line, answered by the voice agent; (475) 341-3699 does SMS only — the
- * receptionist answers there, and every text the business sends comes from it.
- * A "Text us" button pointing at the call line would start a thread on a number
- * nobody reads, so every SMS link on the site takes its number from here.
+ * Calls and texts now share one number, (218) 357-5938. Calls go to the voice
+ * agent; texts are answered by Dany from the calculator app ("Conversas SMS"),
+ * which reads this number's messages from Twilio. Every SMS link on the site
+ * takes its number from here, so changing it here changes it everywhere.
  */
-export const SMS_NUMBER = '+14753413699';
-export const SMS_NUMBER_DISPLAY = '+1 (475) 341-3699';
+export const SMS_NUMBER = '+12183575938';
+export const SMS_NUMBER_DISPLAY = '+1 (218) 357-5938';
 
 /** An sms: link with the opening message already typed. */
 export function smsHref(body = 'Hi, I would like a cleaning quote.'): string {

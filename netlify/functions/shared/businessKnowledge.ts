@@ -32,8 +32,8 @@ export const BUSINESS = {
    */
   saying: 'Say the name as "DAN-ee Cleen Pro" — one N in Dany, and Clean as in cleaning. Never "Danny", never "Queen".',
   phone: '(218) 357-5938',
-  /** Texts only. A customer who calls it is told to text, or to call the line above. */
-  sms: '(475) 341-3699',
+  /** Same number as `phone`: calls and texts both go to (218) 357-5938. */
+  sms: '(218) 357-5938',
   email: 'danycleanenpro@gmail.com',
   base: 'Waterbury, Connecticut',
   tagline: 'Professional Cleaning. Exceptional Care.',
@@ -203,7 +203,7 @@ ABOUT THE BUSINESS
 ${BUSINESS.name} — professional residential and commercial cleaning, based in ${BUSINESS.base}.
 ${BUSINESS.saying}
 ${BUSINESS.tagline}
-Phone (calls) ${BUSINESS.phone}. Text (SMS only, no calls) ${BUSINESS.sms}. Email ${BUSINESS.email}.
+Phone (calls and texts) ${BUSINESS.phone}. Email ${BUSINESS.email}.
 
 SERVICE AREA
 ${BUSINESS.areas}
