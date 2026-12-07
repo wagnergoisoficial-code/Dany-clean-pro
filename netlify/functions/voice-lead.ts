@@ -200,10 +200,6 @@ export function vapiLead(msg: any): { lead: Record<string, any> | null; reason: 
   if (msg.type !== 'end-of-call-report') return { lead: null, reason: 'not end-of-call-report' };
 
   const call = msg.call || {};
-  const phone = tidyPhone(msg.customer?.number ?? call.customer?.number ?? '');
-  if (!phone) return { lead: null, reason: 'no caller number (web or test call)' };
-  if (BUSINESS_NUMBERS.has(phone)) return { lead: null, reason: 'caller is a business number' };
-
   const analysis = msg.analysis || call.analysis || {};
   const artifact = msg.artifact || call.artifact || {};
   const data = flatten(analysis.structuredData || {});
@@ -211,6 +207,15 @@ export function vapiLead(msg: any): { lead: Record<string, any> | null; reason: 
     const v = pick(data, FIELD_ALIASES[field]);
     return v === undefined || v === null ? '' : String(v).trim();
   };
+  const extra = (key: string) => String(data[key] ?? '').trim();
+
+  // The caller may give a different number to call back on; that one wins.
+  const callerId = tidyPhone(msg.customer?.number ?? call.customer?.number ?? '');
+  const callback = tidyPhone(get('phone'));
+  const usable = (n: string) => n.length === 10 && !BUSINESS_NUMBERS.has(n);
+  const phone = usable(callback) ? callback : callerId;
+  if (!phone) return { lead: null, reason: 'no caller number (web or test call)' };
+  if (BUSINESS_NUMBERS.has(phone)) return { lead: null, reason: 'caller is a business number' };
 
   const summary = String(analysis.summary ?? msg.summary ?? '').trim();
   const transcript = String(artifact.transcript ?? msg.transcript ?? '').trim();
@@ -225,6 +230,9 @@ export function vapiLead(msg: any): { lead: Record<string, any> | null; reason: 
     get('message') && get('message') !== summary ? get('message') : '',
     summary,
     date || time ? `Preferred day/time: ${[date, time].filter(Boolean).join(' ')}` : '',
+    extra('frequency') ? `Frequency: ${extra('frequency')}` : '',
+    extra('add_ons') ? `Add-ons: ${extra('add_ons')}` : '',
+    callerId && callerId !== phone ? `Called from: ${callerId}` : '',
     transcript ? `Transcript: ${transcript.slice(0, 6000)}` : '',
     recording ? `Recording: ${recording}` : '',
   ].filter(Boolean).join('\n\n');
