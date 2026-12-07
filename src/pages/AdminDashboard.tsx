@@ -1,103 +1,27 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { 
-  Users, 
-  Calendar,
-  CheckCircle2,
-  Globe
-} from 'lucide-react';
-import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
-import { Lead, AuthState } from '../types';
-import { cn } from '../lib/utils';
-import { User as FirebaseUser } from 'firebase/auth';
-import { collection, query, orderBy, getDocs } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType, isFirebaseReady } from '../lib/firebase';
-
 import { useState } from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { User as FirebaseUser } from 'firebase/auth';
+import { AuthState } from '../types';
 import AdminShell from '../components/admin/panel/AdminShell';
 import HelpDialog from '../components/admin/panel/HelpDialog';
 import { ToastProvider } from '../components/admin/panel/Toasts';
-import PanelHome from './admin/PanelHome';
 import '../styles/admin-panel.css';
-import LeadsManager from './admin/LeadsManager';
 import GalleryManager from './admin/GalleryManager';
 import ReviewManager from './admin/ReviewManager';
 import SettingsManager from './admin/SettingsManager';
 import TeamManager from './admin/TeamManager';
-import CustomersManager from './admin/CustomersManager';
-import CommercialCenter from './admin/CommercialCenter';
-import ScheduleManager from './admin/ScheduleManager';
 
+/**
+ * The panel only edits the public site: logo and photos, the gallery, the
+ * reviews shown on the page, and who may sign in.
+ *
+ * Leads, customers, jobs and outreach used to live here too. They moved to the
+ * quote calculator, which is now the one place leads are worked. The data and
+ * every route that receives a lead (form, chat, call, SMS, Thumbtack, the
+ * leads feed and the e-mail alerts) are untouched; only the screens are gone.
+ */
 export default function AdminDashboard({ auth, fbUser, onLogout }: { auth: AuthState, fbUser?: FirebaseUser | null, onLogout: () => void }) {
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  // Detect production environment
-  const isProd = window.location.hostname === 'danycleanpro.com' || 
-                 window.location.hostname === 'www.danycleanpro.com' ||
-                 window.location.hostname.includes('netlify.app');
-
-  const { data: leads, isLoading, isError, error: leadsError } = useQuery<Lead[]>({
-    queryKey: ['admin-leads'],
-    queryFn: async () => {
-      let firestoreLeads: Lead[] = [];
-      let apiLeads: Lead[] = [];
-      let firestoreSuccess = false;
-
-      // 1. Always prioritize direct Firestore for Lead Management if ready
-      try {
-        if (isFirebaseReady()) {
-          console.log('AdminDashboard: Attempting Firestore fetch...');
-          const q = query(collection(db, 'leads'), orderBy('createdAt', 'desc'));
-          const snapshot = await getDocs(q);
-          firestoreLeads = snapshot.docs.map(doc => ({
-            id: doc.id,
-            ...doc.data()
-          } as any)) as Lead[];
-          firestoreSuccess = true;
-          console.log(`AdminDashboard: Firestore fetch successful (${firestoreLeads.length} leads)`);
-        }
-      } catch (err) {
-        console.warn('AdminDashboard: Direct Firestore fetch failed:', err);
-      }
-
-      // 2. Fallback or Supplementary API fetch
-      if (!firestoreSuccess || firestoreLeads.length === 0) {
-        try {
-          console.log('AdminDashboard: Attempting API fallback fetch...');
-          const response = await fetch('/api/admin/leads', {
-            headers: {
-              'Authorization': `Bearer ${auth.token}`
-            }
-          });
-          if (response.ok) {
-            const contentType = response.headers.get("content-type");
-            if (contentType && contentType.indexOf("application/json") !== -1) {
-              apiLeads = await response.json();
-              console.log(`AdminDashboard: API fetch successful (${apiLeads.length} leads)`);
-            }
-          }
-        } catch (err) {
-          console.warn('AdminDashboard: API fallback fetch failed:', err);
-        }
-      }
-
-      // 3. Merging (Bias towards Firestore)
-      return firestoreSuccess && firestoreLeads.length > 0 ? firestoreLeads : apiLeads;
-    },
-    retry: false
-  });
-
-  const stats = [
-    { label: 'New Leads', value: leads?.filter(l => l.status === 'new')?.length || 0, icon: Users, color: 'text-accent bg-accent-soft' },
-    { label: 'Scheduled', value: leads?.filter(l => l.status === 'scheduled')?.length || 0, icon: Calendar, color: 'text-green-600 bg-green-50' },
-    { label: 'Completed', value: leads?.filter(l => l.status === 'completed')?.length || 0, icon: CheckCircle2, color: 'text-purple-600 bg-purple-50' }
-  ];
-
-  const [search, setSearch] = useState('');
   const [helpOpen, setHelpOpen] = useState(false);
-  const [notifications, setNotifications] = useState<Array<{ id: string; text: string; at: string; read: boolean; type: string }>>([]);
 
   return (
     <ToastProvider>
@@ -108,22 +32,15 @@ export default function AdminDashboard({ auth, fbUser, onLogout }: { auth: AuthS
         photo={fbUser?.photoURL}
         onLogout={onLogout}
         onHelp={() => setHelpOpen(true)}
-        search={search}
-        onSearch={setSearch}
-        onSubmitSearch={() => navigate('/admin/dashboard')}
-        notifications={notifications}
-        onMarkRead={() => setNotifications(items => items.map(item => ({ ...item, read: true })))}
       >
         <Routes>
-          <Route index element={<PanelHome leads={leads || []} isLoading={isLoading} search={search} />} />
-          <Route path="leads" element={<LeadsManager auth={auth} />} />
-          <Route path="schedule" element={<ScheduleManager />} />
-          <Route path="commercial" element={<CommercialCenter leads={leads || []} isLoading={isLoading} auth={auth} />} />
-          <Route path="customers" element={<CustomersManager />} />
+          <Route index element={<Navigate to="settings" replace />} />
+          <Route path="settings" element={<SettingsManager />} />
           <Route path="gallery" element={<GalleryManager auth={auth} />} />
           <Route path="reviews" element={<ReviewManager auth={auth} />} />
-          <Route path="settings" element={<SettingsManager />} />
           <Route path="team" element={<TeamManager />} />
+          {/* Old bookmarks to leads, schedule, customers or outreach. */}
+          <Route path="*" element={<Navigate to="settings" replace />} />
         </Routes>
       </AdminShell>
 
