@@ -65,8 +65,8 @@ export default function QuoteSection({ formFirst = false }: { formFirst?: boolea
                 <>
                   <Icon size={30} strokeWidth={1.25} className="mt-0.5 shrink-0 text-[#9fadbd] transition-colors group-hover:text-site-blue" />
                   <span className="min-w-0">
-                    <span className="block text-[13px] font-bold uppercase tracking-[0.06em] text-site-navy">{title}</span>
-                    <span className="mt-1.5 block break-words text-[15px] font-semibold text-site-navy transition-colors group-hover:text-site-blue">{value}</span>
+                    <span className="block text-[12px] font-semibold uppercase tracking-[0.06em] text-site-text">{title}</span>
+                    <span className="mt-1.5 block break-words text-[18px] font-bold text-site-navy transition-colors group-hover:text-site-blue">{value}</span>
                     <span className="mt-1 block text-[12.5px] font-medium text-site-text">{note}</span>
                   </span>
                 </>

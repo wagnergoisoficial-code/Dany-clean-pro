@@ -119,8 +119,8 @@ export default function Hero() {
           >
             <MessageSquareText size={22} strokeWidth={1.4} className="shrink-0 text-white/70" />
             <span className="text-left leading-none">
-              <span className="block text-[13px] font-semibold uppercase tracking-[0.04em] text-white">Text Us</span>
-              <span className="mt-1.5 block whitespace-nowrap text-[11.5px] font-medium text-white/60">{SMS_NUMBER_DISPLAY}</span>
+              <span className="block whitespace-nowrap text-[15px] font-bold text-white">{SMS_NUMBER_DISPLAY}</span>
+              <span className="mt-1.5 block text-[11.5px] font-medium text-white/60">Text us</span>
             </span>
           </a>
         </div>

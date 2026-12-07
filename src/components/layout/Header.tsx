@@ -100,8 +100,8 @@ export default function Header() {
             <a href={smsHref()} onClick={handleSMSLaunch} className="group flex items-center gap-3.5">
               <MessageSquareText size={30} strokeWidth={1.25} className="text-white/60 transition-colors group-hover:text-white" />
               <span className="leading-none">
-                <span className="block text-[13px] font-semibold uppercase tracking-[0.04em] text-white">Text Us</span>
-                <span className="mt-1.5 block text-[12px] font-medium text-white/55">{SMS_NUMBER_DISPLAY}</span>
+                <span className="block whitespace-nowrap text-[17px] font-bold text-white">{SMS_NUMBER_DISPLAY}</span>
+                <span className="mt-1.5 block text-[12px] font-medium text-white/55">Text us</span>
               </span>
             </a>
             {/* Phones and tablets have the same button in the hero, just above the contacts. */}
