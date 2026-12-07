@@ -285,6 +285,8 @@ export const handler: Handler = async (event) => {
       updateIfNotEmpty('status', lead_status, existingData.status);
       updateIfNotEmpty('lead_status', lead_status, existingData.lead_status);
       updateIfNotEmpty('conversation_summary', conversation_summary, existingData.conversation_summary);
+      // Where the latest contact came from (e.g. "phone-ai"), so the calculator labels it.
+      updateIfNotEmpty('source', sanitize(getOptionalVal('source')), existingData.source);
       updateIfNotEmpty('sms_history', sms_history, existingData.sms_history);
 
       // Shadow Mode background analysis silently
@@ -391,6 +393,9 @@ export const handler: Handler = async (event) => {
         lead_status,
         conversation_summary: conversation_summary || "",
         sms_history: sms_history || "",
+        // Origin of the lead (e.g. "phone-ai" from the phone agent). The
+        // calculator reads it to label the card "Site · Ligação".
+        source: sanitize(getOptionalVal('source')) || "",
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
         ...shadowData
