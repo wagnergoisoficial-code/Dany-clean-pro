@@ -143,6 +143,42 @@ export const handler: Handler = async (event) => {
     }
   }
 
+  // --- 3b. a person answers, not the assistant ---
+  // The texting number is now (218) 357-5938, and Dany answers those texts
+  // herself, from the calculator (Dany Clean Pro app, "Conversas SMS"). So by
+  // default nothing is sent back from here: the text is only kept with the
+  // lead, so it shows up in the leads list. Set SMS_AI_REPLY=true in Netlify
+  // to bring the automatic receptionist back.
+  if (process.env.SMS_AI_REPLY !== 'true') {
+    if (initAdmin()) {
+      try {
+        const db = firestore();
+        const fields: Record<string, any> = {
+          phone: clientPhone,
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          sms_thread: admin.firestore.FieldValue.arrayUnion(
+            { sender: 'client', message: clientMessage, at: new Date().toISOString() },
+          ),
+        };
+        if (leadRef) {
+          await leadRef.update(fields);
+        } else {
+          await db.collection('leads').add({
+            ...fields,
+            message: clientMessage,
+            status: 'new',
+            source: 'twilio-sms',
+            attribution_channel: 'Twilio SMS',
+            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+          });
+        }
+      } catch (err: any) {
+        console.error('[sms] could not record the text:', err?.message || err);
+      }
+    }
+    return emptyTwiml();
+  }
+
   // --- 4. the answer itself ---
   // Real openings, so the assistant offers times that actually exist.
   let slots: Slot[] = [];

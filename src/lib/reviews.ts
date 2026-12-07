@@ -94,7 +94,7 @@ export async function submitReview(review: ReviewSubmission): Promise<void> {
   if (!response.ok || body?.ok === false) {
     // The status is what tells a routing problem (404) from a server one (5xx).
     console.warn('[reviews] submit failed:', response.status, body?.error || '');
-    throw new Error(body?.error || 'We could not send your review. Please try again, or text it to us at (475) 341-3699.');
+    throw new Error(body?.error || 'We could not send your review. Please try again, or text it to us at (218) 357-5938.');
   }
 }
 

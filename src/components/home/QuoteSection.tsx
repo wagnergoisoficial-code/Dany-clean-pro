@@ -42,7 +42,7 @@ export default function QuoteSection({ formFirst = false }: { formFirst?: boolea
       Icon: PhoneCall, title: 'Call Dany', value: businessPhone, note: 'Mon–Fri 8am–6pm · Sat 9am–4pm', href: tel,
       onClick: triggerAICall,
     },
-    { Icon: MessageSquareText, title: 'Text Us', value: SMS_NUMBER_DISPLAY, note: 'Text messages only', href: smsHref(), onClick: handleSMSLaunch },
+    { Icon: MessageSquareText, title: 'Text Us', value: SMS_NUMBER_DISPLAY, note: 'Same number for calls and texts', href: smsHref(), onClick: handleSMSLaunch },
     { Icon: Mail, title: 'Email', value: EMAIL, note: 'Dany replies personally', href: `mailto:${EMAIL}` },
     { Icon: MapPin, title: 'Service Area', value: 'Waterbury, Connecticut', note: 'And across Connecticut', href: '' },
   ];
