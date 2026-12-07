@@ -110,6 +110,28 @@ export const handler: Handler = async (event, context) => {
     return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid JSON' }) };
   }
 
+  // Optional shared secret. Set VAPI_SERVER_SECRET in Netlify and the same value
+  // as the assistant's "Server URL secret" in Vapi; Vapi sends it as x-vapi-secret.
+  const secret = (process.env.VAPI_SERVER_SECRET || '').trim();
+  if (secret) {
+    const given = String(event.headers['x-vapi-secret'] || event.headers['X-Vapi-Secret'] || '').trim();
+    if (given !== secret) {
+      return { statusCode: 401, headers, body: JSON.stringify({ error: 'unauthorized' }) };
+    }
+  }
+
+  // Vapi: every server message comes as { message: { type, ... } }.
+  if (isVapiMessage(raw)) {
+    const vapi = vapiLead(raw.message);
+    if (!vapi.lead) {
+      console.log('[voice-lead] vapi message ignored:', raw.message?.type, vapi.reason);
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true, ignored: vapi.reason }) };
+    }
+    console.log('[voice-lead] vapi call lead:', JSON.stringify({ ...vapi.lead, message: String(vapi.lead.message).slice(0, 120) }));
+    const forwardedVapi: HandlerEvent = { ...event, body: JSON.stringify(vapi.lead) } as HandlerEvent;
+    return leadsHandler(forwardedVapi, context, () => {}) as any;
+  }
+
   const flat = flatten(raw);
   const phone = tidyPhone(pick(flat, FIELD_ALIASES.phone));
 
@@ -149,3 +171,95 @@ export const handler: Handler = async (event, context) => {
   const forwarded: HandlerEvent = { ...event, body: JSON.stringify(lead) } as HandlerEvent;
   return leadsHandler(forwarded, context, () => {}) as any;
 };
+
+// ---------------------------------------------------------------------------
+// Vapi
+//
+// Vapi posts many message types to the assistant's Server URL (status-update,
+// transcript, hang, ...). Only the "end-of-call-report" carries the finished
+// call, so only that one becomes a lead. Its payload also holds the assistant's
+// own name and the business number (phoneNumber.number), which the generic
+// flatten() above could mistake for the caller — so here every field is read
+// from a known place instead:
+//   caller phone   message.customer.number / message.call.customer.number
+//   details        message.analysis.structuredData (if the assistant has a
+//                  structured-data plan), else only the summary
+//   summary        message.analysis.summary
+//   transcript     message.artifact.transcript
+//   recording      message.artifact.recordingUrl
+// ---------------------------------------------------------------------------
+
+function isVapiMessage(raw: any): boolean {
+  return Boolean(raw && typeof raw === 'object' && raw.message && typeof raw.message === 'object'
+    && typeof raw.message.type === 'string');
+}
+
+const BUSINESS_NUMBERS = new Set(['2183575938', '4753413699', '8556180734']);
+
+export function vapiLead(msg: any): { lead: Record<string, any> | null; reason: string } {
+  if (msg.type !== 'end-of-call-report') return { lead: null, reason: 'not end-of-call-report' };
+
+  const call = msg.call || {};
+  const analysis = msg.analysis || call.analysis || {};
+  const artifact = msg.artifact || call.artifact || {};
+  const data = flatten(analysis.structuredData || {});
+  const get = (field: string) => {
+    const v = pick(data, FIELD_ALIASES[field]);
+    return v === undefined || v === null ? '' : String(v).trim();
+  };
+  const extra = (key: string) => String(data[key] ?? '').trim();
+
+  // The caller may give a different number to call back on; that one wins.
+  const callerId = tidyPhone(msg.customer?.number ?? call.customer?.number ?? '');
+  const callback = tidyPhone(get('phone'));
+  const usable = (n: string) => n.length === 10 && !BUSINESS_NUMBERS.has(n);
+  const phone = usable(callback) ? callback : callerId;
+  if (!phone) return { lead: null, reason: 'no caller number (web or test call)' };
+  if (BUSINESS_NUMBERS.has(phone)) return { lead: null, reason: 'caller is a business number' };
+
+  const summary = String(analysis.summary ?? msg.summary ?? '').trim();
+  const transcript = String(artifact.transcript ?? msg.transcript ?? '').trim();
+  const recording = String(
+    artifact.recordingUrl ?? msg.recordingUrl ?? artifact.recording?.mono?.combinedUrl ?? ''
+  ).trim();
+  const date = get('preferred_date');
+  const time = get('preferred_time');
+
+  // The calculator shows only "Message", so the requested day/time goes there too.
+  const notes = [
+    get('message') && get('message') !== summary ? get('message') : '',
+    summary,
+    date || time ? `Preferred day/time: ${[date, time].filter(Boolean).join(' ')}` : '',
+    extra('frequency') ? `Frequency: ${extra('frequency')}` : '',
+    extra('add_ons') ? `Add-ons: ${extra('add_ons')}` : '',
+    callerId && callerId !== phone ? `Called from: ${callerId}` : '',
+    transcript ? `Transcript: ${transcript.slice(0, 6000)}` : '',
+    recording ? `Recording: ${recording}` : '',
+  ].filter(Boolean).join('\n\n');
+
+  // Empty when unknown: on a repeat caller the site keeps the name it already has
+  // (leads.ts only overwrites with non-empty values), and the calculator shows the phone.
+  const name = get('name') || String(msg.customer?.name ?? call.customer?.name ?? '').trim();
+
+  return {
+    reason: '',
+    lead: {
+      name,
+      phone,
+      email: get('email'),
+      city: get('city'),
+      address: get('address'),
+      zip_code: get('zip_code'),
+      service_type: get('service_type'),
+      bedrooms: get('bedrooms'),
+      bathrooms: get('bathrooms'),
+      preferred_date: date,
+      preferred_time: time,
+      message: notes || 'Phone call (no summary from Vapi)',
+      status: 'new',
+      source: 'phone-ai',
+      utm_source: 'phone',
+      utm_medium: 'ai-receptionist',
+    },
+  };
+}
