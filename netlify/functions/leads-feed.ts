@@ -1,3 +1,4 @@
+import { createHmac } from 'crypto';
 import { Handler } from '@netlify/functions';
 import { firestore } from './shared/firestore';
 import { initAdmin, secretMatches } from './shared/adminAuth';
@@ -10,12 +11,25 @@ import { initAdmin, secretMatches } from './shared/adminAuth';
  * are shown there too, next to the Facebook ones. This database stays the
  * place they are kept; this endpoint only reads.
  *
- * Closed unless LEADS_FEED_KEY is set in Netlify, and then only for a request
- * that sends the same value in the `x-leads-feed-key` header. It returns
+ * Closed unless a key exists (LEADS_FEED_KEY, or one derived from
+ * TWILIO_AUTH_TOKEN), and then only for a request that sends the same value in the `x-leads-feed-key` header. It returns
  * customers' names and phone numbers, so it is never left open.
  *
  *   ?days=14   how far back (1 to 60, default 14)
  */
+/**
+ * The key: LEADS_FEED_KEY if set; otherwise derived from TWILIO_AUTH_TOKEN,
+ * which the site and the calculator already share (same Twilio account). The
+ * calculator derives the same value, so nothing has to be pasted by hand.
+ */
+function feedKey(): string {
+  const explicit = (process.env.LEADS_FEED_KEY || '').trim();
+  if (explicit) return explicit;
+  const token = (process.env.TWILIO_AUTH_TOKEN || '').trim();
+  if (!token) return '';
+  return createHmac('sha256', token).update('dany-leads-feed-v1').digest('hex');
+}
+
 const headers = {
   'Content-Type': 'application/json',
   'Cache-Control': 'no-store',
@@ -38,7 +52,7 @@ function toIso(v: any): string {
 export const handler: Handler = async (event) => {
   if (event.httpMethod !== 'GET') return json(405, { error: 'method not allowed' });
 
-  const expected = (process.env.LEADS_FEED_KEY || '').trim();
+  const expected = feedKey();
   if (!expected) return json(503, { error: 'feed not configured' });
   const given = String(event.headers['x-leads-feed-key'] || event.headers['X-Leads-Feed-Key'] || '').trim();
   if (!secretMatches(given, expected)) return json(401, { error: 'unauthorized' });
