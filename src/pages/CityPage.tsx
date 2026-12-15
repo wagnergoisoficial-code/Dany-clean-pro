@@ -39,6 +39,78 @@ export const CITIES = {
     detail:
       'From Plantsville to Milldale and the neighborhoods around Southington High School, our team cleans kitchens, bathrooms, bedrooms and living spaces — and we gift you the oven-inside cleaning on your first regular cleaning.',
   },
+  woodbridge: {
+    name: 'Woodbridge',
+    slug: 'house-cleaning-woodbridge-ct',
+    intro:
+      'Woodbridge is a quiet, wooded town where families value privacy and a home that feels calm. Dany Clean Pro offers house cleaning in Woodbridge, CT for busy households near the West Rock ridge, Bethany border and the roads toward New Haven who want reliable help without giving up their weekends.',
+    detail:
+      'From larger colonials off Route 63 and Newton Road to homes near Woodbridge Town Center, our trained team cares for hardwood floors, stone counters, bathrooms and kitchens with a consistent checklist every visit.',
+  },
+  woodbury: {
+    name: 'Woodbury',
+    slug: 'house-cleaning-woodbury-ct',
+    intro:
+      'In Woodbury, historic homes and antiques along Main Street deserve careful hands. Our maid service in Woodbury, CT helps families and professionals keep that charm without spending Saturdays dusting, scrubbing and catching up on floors.',
+    detail:
+      'We clean homes from the Hollow and Hotchkissville to neighborhoods off Route 6 and Route 317, paying attention to woodwork, delicate surfaces and the details that make an older Connecticut home feel loved.',
+  },
+  middlebury: {
+    name: 'Middlebury',
+    slug: 'house-cleaning-middlebury-ct',
+    intro:
+      'Middlebury families balance commutes, school and lake weekends, and cleaning often falls behind. Dany Clean Pro provides recurring house cleaning in Middlebury, CT so your home is ready for guests and relaxing when you get back.',
+    detail:
+      'From homes near Lake Quassapaug and the town center to streets off Route 64 and South Street, our team cleans kitchens, bathrooms, bedrooms and living areas with no judgment about where you are starting from.',
+  },
+  newtown: {
+    name: 'Newtown',
+    slug: 'house-cleaning-newtown-ct',
+    intro:
+      'Newtown is a town of family neighborhoods, school events and full calendars. Our house cleaning service in Newtown, CT gives parents their evenings and weekends back with weekly, biweekly or monthly visits they can count on.',
+    detail:
+      'We serve homes from Sandy Hook and Botsford to neighborhoods near Fairfield Hills and Route 25, following the same careful standard for kitchens, bathrooms, floors and dusting every time.',
+  },
+  southbury: {
+    name: 'Southbury',
+    slug: 'house-cleaning-southbury-ct',
+    intro:
+      'Southbury homeowners, from Heritage Village to family neighborhoods near the Pomperaug River, trust Dany Clean Pro for dependable house cleaning in Southbury, CT that fits real life and real schedules.',
+    detail:
+      'Whether you need recurring help, a deep cleaning before family visits, or move-in and move-out cleaning off Route 6 or Route 67, our trained team works carefully and communicates by message at your pace.',
+  },
+  prospect: {
+    name: 'Prospect',
+    slug: 'house-cleaning-prospect-ct',
+    intro:
+      'Prospect is a close-knit town where neighbors notice a well-kept home. Dany Clean Pro offers maid service in Prospect, CT for working families who would rather enjoy evenings at home than spend them cleaning bathrooms and kitchens.',
+    detail:
+      'From homes near Prospect Town Green and Route 69 to quiet streets toward Cheshire and Bethany, we clean with care for floors, counters and bathrooms, always with no judgment, just a clean home.',
+  },
+  wolcott: {
+    name: 'Wolcott',
+    slug: 'house-cleaning-wolcott-ct',
+    intro:
+      'In Wolcott, between work, kids and weekend plans, house cleaning is easy to postpone. Our recurring cleaning service in Wolcott, CT keeps your home consistently ready with weekly, biweekly or monthly visits.',
+    detail:
+      'We clean homes around Wolcott Town Center, Spindle Hill and neighborhoods off Route 69 and Nichols Road, detailing kitchens and bathrooms and finishing floors and dusting so the whole house feels reset.',
+  },
+  burlington: {
+    name: 'Burlington',
+    slug: 'house-cleaning-burlington-ct',
+    intro:
+      'Burlington families enjoy space, woods and quiet roads, but larger homes take real time to clean. Dany Clean Pro provides house cleaning in Burlington, CT that gives that time back to your family.',
+    detail:
+      'From homes near Burlington Town Center and Route 4 to neighborhoods toward Harwinton and Farmington, our team handles kitchens, bathrooms, bedrooms and living areas with a consistent, careful checklist.',
+  },
+  harwinton: {
+    name: 'Harwinton',
+    slug: 'house-cleaning-harwinton-ct',
+    intro:
+      'Harwinton is a rural, friendly town where homes have room to breathe and plenty to clean. Our maid service in Harwinton, CT helps busy households keep that country calm without losing their weekends to chores.',
+    detail:
+      'We serve homes off Route 4 and Route 118, near Harwinton Town Hall and toward Burlington and Litchfield, caring for wood floors, kitchens and bathrooms with the same standard every visit.',
+  },
 } as const;
 
 export type CityKey = keyof typeof CITIES;

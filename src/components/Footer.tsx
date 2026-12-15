@@ -92,6 +92,15 @@ export default function Footer() {
             <li><Link to="/house-cleaning-avon-ct" className={linkClass}>{chevron}House Cleaning in Avon, CT</Link></li>
             <li><Link to="/house-cleaning-farmington-ct" className={linkClass}>{chevron}House Cleaning in Farmington, CT</Link></li>
             <li><Link to="/house-cleaning-southington-ct" className={linkClass}>{chevron}House Cleaning in Southington, CT</Link></li>
+            <li><Link to="/house-cleaning-woodbridge-ct" className={linkClass}>{chevron}House Cleaning in Woodbridge, CT</Link></li>
+            <li><Link to="/house-cleaning-woodbury-ct" className={linkClass}>{chevron}House Cleaning in Woodbury, CT</Link></li>
+            <li><Link to="/house-cleaning-middlebury-ct" className={linkClass}>{chevron}House Cleaning in Middlebury, CT</Link></li>
+            <li><Link to="/house-cleaning-newtown-ct" className={linkClass}>{chevron}House Cleaning in Newtown, CT</Link></li>
+            <li><Link to="/house-cleaning-southbury-ct" className={linkClass}>{chevron}House Cleaning in Southbury, CT</Link></li>
+            <li><Link to="/house-cleaning-prospect-ct" className={linkClass}>{chevron}House Cleaning in Prospect, CT</Link></li>
+            <li><Link to="/house-cleaning-wolcott-ct" className={linkClass}>{chevron}House Cleaning in Wolcott, CT</Link></li>
+            <li><Link to="/house-cleaning-burlington-ct" className={linkClass}>{chevron}House Cleaning in Burlington, CT</Link></li>
+            <li><Link to="/house-cleaning-harwinton-ct" className={linkClass}>{chevron}House Cleaning in Harwinton, CT</Link></li>
             <li><Link to="/faq" className={linkClass}>{chevron}FAQ</Link></li>
             <li><a href="/welcome-guide.pdf" target="_blank" rel="noopener" className={linkClass}>{chevron}Welcome Guide</a></li>
             <li><Link to="/reviews" className={linkClass}>{chevron}Client Reviews</Link></li>

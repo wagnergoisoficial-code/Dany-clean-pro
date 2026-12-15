@@ -109,6 +109,15 @@ export default function App() {
               <Route path="/house-cleaning-avon-ct" element={<CityPage city="avon" />} />
               <Route path="/house-cleaning-farmington-ct" element={<CityPage city="farmington" />} />
               <Route path="/house-cleaning-southington-ct" element={<CityPage city="southington" />} />
+              <Route path="/house-cleaning-woodbridge-ct" element={<CityPage city="woodbridge" />} />
+              <Route path="/house-cleaning-woodbury-ct" element={<CityPage city="woodbury" />} />
+              <Route path="/house-cleaning-middlebury-ct" element={<CityPage city="middlebury" />} />
+              <Route path="/house-cleaning-newtown-ct" element={<CityPage city="newtown" />} />
+              <Route path="/house-cleaning-southbury-ct" element={<CityPage city="southbury" />} />
+              <Route path="/house-cleaning-prospect-ct" element={<CityPage city="prospect" />} />
+              <Route path="/house-cleaning-wolcott-ct" element={<CityPage city="wolcott" />} />
+              <Route path="/house-cleaning-burlington-ct" element={<CityPage city="burlington" />} />
+              <Route path="/house-cleaning-harwinton-ct" element={<CityPage city="harwinton" />} />
               <Route path="/faq" element={<FaqPage />} />
               <Route path="/testimonials" element={<Navigate to="/reviews" replace />} />
               {/* Where the quote form lands; ad conversions are counted by this address. */}
