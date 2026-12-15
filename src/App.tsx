@@ -118,6 +118,7 @@ export default function App() {
               <Route path="/house-cleaning-wolcott-ct" element={<CityPage city="wolcott" />} />
               <Route path="/house-cleaning-burlington-ct" element={<CityPage city="burlington" />} />
               <Route path="/house-cleaning-harwinton-ct" element={<CityPage city="harwinton" />} />
+              <Route path="/house-cleaning-waterbury-ct" element={<CityPage city="waterbury" />} />
               <Route path="/faq" element={<FaqPage />} />
               <Route path="/testimonials" element={<Navigate to="/reviews" replace />} />
               {/* Where the quote form lands; ad conversions are counted by this address. */}

@@ -101,6 +101,7 @@ export default function Footer() {
             <li><Link to="/house-cleaning-wolcott-ct" className={linkClass}>{chevron}House Cleaning in Wolcott, CT</Link></li>
             <li><Link to="/house-cleaning-burlington-ct" className={linkClass}>{chevron}House Cleaning in Burlington, CT</Link></li>
             <li><Link to="/house-cleaning-harwinton-ct" className={linkClass}>{chevron}House Cleaning in Harwinton, CT</Link></li>
+            <li><Link to="/house-cleaning-waterbury-ct" className={linkClass}>{chevron}House Cleaning in Waterbury, CT</Link></li>
             <li><Link to="/faq" className={linkClass}>{chevron}FAQ</Link></li>
             <li><a href="/welcome-guide.pdf" target="_blank" rel="noopener" className={linkClass}>{chevron}Welcome Guide</a></li>
             <li><Link to="/reviews" className={linkClass}>{chevron}Client Reviews</Link></li>
