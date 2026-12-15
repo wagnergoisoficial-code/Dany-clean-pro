@@ -88,6 +88,11 @@ export default function Footer() {
               </li>
             ))}
             <li><Link to="/refer" className={linkClass}>{chevron}Refer a Friend</Link></li>
+            <li><Link to="/house-cleaning-cheshire-ct" className={linkClass}>{chevron}House Cleaning in Cheshire, CT</Link></li>
+            <li><Link to="/house-cleaning-avon-ct" className={linkClass}>{chevron}House Cleaning in Avon, CT</Link></li>
+            <li><Link to="/house-cleaning-farmington-ct" className={linkClass}>{chevron}House Cleaning in Farmington, CT</Link></li>
+            <li><Link to="/house-cleaning-southington-ct" className={linkClass}>{chevron}House Cleaning in Southington, CT</Link></li>
+            <li><Link to="/faq" className={linkClass}>{chevron}FAQ</Link></li>
             <li><a href="/welcome-guide.pdf" target="_blank" rel="noopener" className={linkClass}>{chevron}Welcome Guide</a></li>
             <li><Link to="/reviews" className={linkClass}>{chevron}Client Reviews</Link></li>
             <li><Link to="/privacy-policy" className={linkClass}>{chevron}Privacy Policy</Link></li>

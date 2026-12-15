@@ -16,6 +16,8 @@ const Reviews = lazy(() => import('./pages/Reviews'));
 const ThankYou = lazy(() => import('./pages/ThankYou'));
 const Refer = lazy(() => import('./pages/Refer'));
 const QuotePage = lazy(() => import('./pages/QuotePage'));
+const CityPage = lazy(() => import('./pages/CityPage'));
+const FaqPage = lazy(() => import('./pages/FaqPage'));
 const AIVoiceCall = lazy(() => import('./components/AIVoiceCall'));
 const SMSFallbackModal = lazy(() => import('./components/SMSFallbackModal'));
 
@@ -103,6 +105,11 @@ export default function App() {
               <Route path="/reviews" element={<Reviews />} />
               <Route path="/refer" element={<Refer />} />
               <Route path="/quote" element={<QuotePage />} />
+              <Route path="/house-cleaning-cheshire-ct" element={<CityPage city="cheshire" />} />
+              <Route path="/house-cleaning-avon-ct" element={<CityPage city="avon" />} />
+              <Route path="/house-cleaning-farmington-ct" element={<CityPage city="farmington" />} />
+              <Route path="/house-cleaning-southington-ct" element={<CityPage city="southington" />} />
+              <Route path="/faq" element={<FaqPage />} />
               <Route path="/testimonials" element={<Navigate to="/reviews" replace />} />
               {/* Where the quote form lands; ad conversions are counted by this address. */}
               <Route path="/thank-you" element={<ThankYou />} />
