@@ -1,6 +1,7 @@
 import { Handler } from '@netlify/functions';
 import admin from 'firebase-admin';
 import { enrichLeadWithShadowAI } from './shared/shadowEngine';
+import { sendLeadEmail } from './shared/leadEmail';
 
 // Initialize Firebase Admin outside the handler for reuse
 const initializeAdmin = () => {
@@ -72,8 +73,20 @@ export const handler: Handler = async (event) => {
     }
 
     const body = JSON.parse(event.body || '{}');
-    const { chatSessionId, name, phone, city, serviceInterest, initialMessage } = body;
-    console.log('Payload received:', { chatSessionId, name, phone });
+    // Keep every field a short plain string, so nothing oversized reaches the CRM.
+    const clip = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+    const chatSessionId = clip(body.chatSessionId, 100);
+    const name = clip(body.name, 100);
+    const phone = clip(body.phone, 40);
+    const city = clip(body.city, 100);
+    const serviceInterest = clip(body.serviceInterest, 200);
+    const bedrooms = clip(body.bedrooms, 20);
+    const bathrooms = clip(body.bathrooms, 20);
+    const frequency = clip(body.frequency, 100);
+    const schedule = clip(body.schedule, 200);
+    const initialMessage = clip(body.initialMessage, 500);
+    const transcript = clip(body.transcript, 1500);
+    console.log('Payload received:', { chatSessionId, hasName: !!name, hasPhone: !!phone });
 
     // Server-side validation
     if (!chatSessionId || !name || !phone) {
@@ -87,7 +100,7 @@ export const handler: Handler = async (event) => {
     // Phone normalization and validation
     const normalizedPhone = phone.replace(/\D/g, '');
     if (normalizedPhone.length < 10) {
-      console.log('Validation failed: phone too short', normalizedPhone);
+      console.log('Validation failed: phone too short');
       return {
         statusCode: 400,
         headers,
@@ -95,20 +108,41 @@ export const handler: Handler = async (event) => {
       };
     }
 
-    // String length limits
-    if (name.length > 100 || city?.length > 100 || serviceInterest?.length > 200 || initialMessage?.length > 500) {
-      console.log('Validation failed: field too long');
-      return {
-        statusCode: 400,
-        headers,
-        body: JSON.stringify({ error: 'One or more fields exceed maximum length' }),
-      };
-    }
-
-    console.log('Normalized phone:', normalizedPhone);
+    // What the customer told Jennifer, in one readable note for the CRM and the e-mail.
+    const notes = [
+      frequency ? `Frequency: ${frequency}` : '',
+      schedule ? `Preferred time: ${schedule}` : '',
+      initialMessage,
+      transcript ? `Chat:\n${transcript}` : '',
+    ].filter(Boolean).join('\n');
 
     const db = admin.firestore();
     const leadsRef = db.collection('leads');
+
+    // One lead per chat: later messages fill in the same lead instead of making a new one.
+    const sameChat = await leadsRef.where('chatSessionId', '==', chatSessionId).limit(1).get();
+    if (!sameChat.empty) {
+      const doc = sameChat.docs[0];
+      const update: Record<string, any> = {
+        name,
+        phone,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      if (city) update.city = city;
+      if (serviceInterest) update.service_type = serviceInterest;
+      if (bedrooms) update.bedrooms = bedrooms;
+      if (bathrooms) update.bathrooms = bathrooms;
+      if (frequency) update.frequency = frequency;
+      if (schedule) update.preferred_time = schedule;
+      if (notes) update.message = notes;
+      await doc.ref.update(update);
+      console.log('Chat lead updated, ID:', doc.id);
+      return {
+        statusCode: 200,
+        headers,
+        body: JSON.stringify({ success: true, leadId: doc.id, duplicate: true, updated: true }),
+      };
+    }
 
     const oneDayAgo = new Date();
     oneDayAgo.setDate(oneDayAgo.getDate() - 1);
@@ -131,7 +165,7 @@ export const handler: Handler = async (event) => {
 
     if (isDuplicate) {
       const doc = duplicateQuery.docs.find(d => d.data().source === 'AI Chat (Jennifer)');
-      console.log('Duplicate AI lead detected for phone:', phone);
+      console.log('Duplicate AI lead detected for this phone');
       return {
         statusCode: 200,
         headers,
@@ -153,7 +187,7 @@ export const handler: Handler = async (event) => {
         phone,
         city: city || "",
         service_type: serviceInterest || "AI Chat Lead",
-        message: initialMessage || ""
+        message: notes
       };
       const analysis = await enrichLeadWithShadowAI(payloadForEnrichment);
       if (analysis) {
@@ -163,7 +197,7 @@ export const handler: Handler = async (event) => {
           revenue_estimate: analysis.revenue_estimate,
           ai_summary: analysis.ai_summary
         };
-        console.log("[SHADOW MODE CHAT-LEAD SUCCESS] Enrichment retrieved silently:", analysis);
+        console.log("[SHADOW MODE CHAT-LEAD SUCCESS] Enrichment retrieved silently");
       }
     } catch (enrichErr) {
       console.error("[SHADOW MODE CHAT-LEAD EXCEPTION] Failed to enrich lead silently:", enrichErr);
@@ -175,7 +209,11 @@ export const handler: Handler = async (event) => {
       phone,
       city: city || '',
       service_type: serviceInterest || 'AI Chat Lead',
-      message: initialMessage || '',
+      bedrooms: bedrooms || '',
+      bathrooms: bathrooms || '',
+      frequency: frequency || '',
+      preferred_time: schedule || '',
+      message: notes,
       chatSessionId,
       source: 'AI Chat (Jennifer)',
       status: 'new',
@@ -185,6 +223,25 @@ export const handler: Handler = async (event) => {
 
     const docRef = await leadsRef.add(newLead);
     console.log('Lead created in Firestore, ID:', docRef.id);
+
+    // Tell Dany right away, the same way the site form does. A mail problem never loses the lead.
+    try {
+      const mail = await sendLeadEmail({
+        name,
+        phone,
+        city,
+        service_type: serviceInterest || 'Website chat',
+        bedrooms,
+        bathrooms,
+        preferred_time: schedule,
+        message: notes,
+        source: 'AI Chat (Jennifer)',
+        leadId: docRef.id,
+      });
+      console.log('Chat lead e-mail sent:', !!(mail as any)?.sent);
+    } catch (mailErr: any) {
+      console.error('Chat lead e-mail failed:', mailErr?.message || mailErr);
+    }
 
     return {
       statusCode: 201,

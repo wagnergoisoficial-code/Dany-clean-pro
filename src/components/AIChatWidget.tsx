@@ -19,6 +19,8 @@ export default function AIChatWidget() {
   const [isLoading, setIsLoading] = useState(false);
   const [chatSessionId] = useState(() => Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15));
   const [leadSaved, setLeadSaved] = useState(false);
+  // Last lead details sent to the CRM, so the same details are not sent twice.
+  const lastLeadSent = useRef('');
   const scrollRef = useRef<HTMLDivElement>(null);
   const { businessPhone } = useConfig();
 
@@ -100,6 +102,53 @@ export default function AIChatWidget() {
     }
   };
 
+  // Save what Jennifer has gathered so far. The server keeps one lead per chat
+  // and fills it in as the customer shares more; Dany gets an e-mail when the
+  // lead is first created.
+  const saveLeadFromAI = async (lead: Record<string, string> | undefined, chatHistory: Message[]) => {
+    if (!lead?.name || !lead?.phone) return;
+    if (lead.phone.replace(/\D/g, '').length < 10) return;
+    const key = JSON.stringify(lead);
+    if (key === lastLeadSent.current) return;
+    lastLeadSent.current = key;
+
+    const transcript = chatHistory
+      .map(m => `${m.role === 'user' ? 'Client' : 'Jennifer'}: ${m.content}`)
+      .join('\n')
+      .slice(-1500);
+
+    try {
+      const response = await fetch('/api/chat-lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chatSessionId,
+          name: lead.name,
+          phone: lead.phone,
+          city: lead.city || '',
+          serviceInterest: lead.service || '',
+          bedrooms: lead.bedrooms || '',
+          bathrooms: lead.bathrooms || '',
+          frequency: lead.frequency || '',
+          schedule: lead.schedule || '',
+          transcript,
+          source: "AI Chat (Jennifer)"
+        })
+      });
+      const data = response.ok ? await response.json() : null;
+      if (data?.success) {
+        if (!leadSaved) track('Lead', { content_name: 'Website chat' });
+        setLeadSaved(true);
+      } else {
+        lastLeadSent.current = '';
+        console.log('AI lead save failed', data?.error || response.statusText);
+      }
+    } catch (error) {
+      lastLeadSent.current = '';
+      console.error('AI lead save failed', error);
+    }
+  };
+
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
@@ -138,6 +187,11 @@ export default function AIChatWidget() {
       const data = await response.json();
       const responseText = data.reply || `Please text or call us at ${businessPhone} for instant assistance!`;
       setMessages(prev => [...prev, { role: 'assistant', content: responseText }]);
+      saveLeadFromAI(data.lead, [
+        ...messages,
+        { role: 'user', content: userMessage },
+        { role: 'assistant', content: responseText },
+      ]);
     } catch (error) {
       setMessages(prev => [...prev, { role: 'assistant', content: `Sorry, I'm taking a quick break. Feel free to use our quote form, or text or call us at ${businessPhone} for instant automated assistance!` }]);
     } finally {
