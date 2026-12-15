@@ -15,8 +15,9 @@ export default function ChristmasPromo() {
     return () => window.clearInterval(timer);
   }, []);
   return (
-    <section className="bg-[#031a33] px-5 py-14 text-center text-white">
-      <p className="text-[13px] font-semibold uppercase tracking-[0.25em] text-white/70">Christmas Special</p>
+    <section className="relative overflow-hidden bg-gradient-to-b from-[#7a1020] via-[#031a33] to-[#0b3d2e] px-5 py-14 text-center text-white">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-3 text-[18px] tracking-[0.6em] text-white/80">❄ ❄ ❄ ❄ ❄</div>
+      <p className="mt-4 text-[15px] font-bold uppercase tracking-[0.25em] text-[#ffd166]">🎄 Christmas Special 🎁</p>
       <h2 className="mx-auto mt-3 max-w-[760px] text-[28px] font-bold leading-tight sm:text-[38px]">
         Everyone knows how stressful it is to get the house ready for family.
       </h2>
@@ -36,7 +37,7 @@ export default function ChristmasPromo() {
         ))}
       </div>
       <button type="button" onClick={() => openQuote()}
-        className="mt-7 inline-flex h-[52px] min-w-[220px] items-center justify-center rounded-full bg-white px-9 text-[13px] font-semibold uppercase tracking-[0.12em] text-site-blue shadow-[0_10px_30px_-10px_rgba(0,0,0,0.45)] transition hover:bg-[#eef5ff] active:scale-[0.98]">
+        className="mt-7 inline-flex h-[56px] min-w-[240px] items-center justify-center rounded-full bg-[#c1121f] px-9 text-[14px] font-bold uppercase tracking-[0.12em] text-white ring-4 ring-[#ffd166]/60 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.45)] transition hover:bg-[#eef5ff] active:scale-[0.98]">
         Get My Free Quote
       </button>
       <p className="mt-4 text-[13px] text-white/65">Only a few spots left before Christmas. Message us, we reply within minutes during business hours.</p>
