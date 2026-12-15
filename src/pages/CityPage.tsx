@@ -117,7 +117,7 @@ export const CITIES = {
     intro:
       'Waterbury is home base for Dany Clean Pro, and we are proud to clean for our neighbors across the Brass City. Our house cleaning service in Waterbury, CT helps working families, seniors and busy households keep a calm, clean home without losing their days off.',
     detail:
-      'From Bunker Hill and the East End to Town Plot, Waterville and neighborhoods near Waterbury Hospital and Saint Mary's, our trained team cleans kitchens, bathrooms, bedrooms and living areas with care, respect and no judgment.',
+      'From Bunker Hill and the East End to Town Plot, Waterville and neighborhoods near Waterbury Hospital and Saint Mary\'s, our trained team cleans kitchens, bathrooms, bedrooms and living areas with care, respect and no judgment.',
   },
 } as const;
 
