@@ -51,7 +51,6 @@ export default function Home() {
     <div className="font-site">
       <Hero />
       <ServiceStrip />
-      <ChristmasPromo />
       {rest ? (
         <>
           <WhyChooseUs />
