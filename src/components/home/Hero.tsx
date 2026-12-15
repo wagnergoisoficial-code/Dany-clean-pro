@@ -25,6 +25,8 @@ import { afterPageLoad } from '../../lib/timing';
 export default function Hero() {
   const { businessPhone } = useConfig();
   const [override, setOverride] = useState<string | null>(null);
+  const [christmas, setChristmas] = useState(false);
+  useEffect(() => { const t = window.setInterval(() => setChristmas((c) => !c), 4500); return () => window.clearInterval(t); }, []);
 
   useEffect(() => {
     let live = true;
@@ -45,6 +47,8 @@ export default function Hero() {
         alt=""
         className="absolute inset-0 h-full w-full object-cover grayscale"
       />
+      {christmas ? <img src={PHOTOS.livingRoom} alt="" className="absolute inset-0 h-full w-full object-cover" /> : null}
+      {christmas ? <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#7a1020]/85 via-[#031a33]/70 to-[#0b3d2e]/60" /> : null}
       {/* Lighter than before, at the owner's request, so the house reads: a
           brighter blue, and the shade kept mostly behind the words. */}
       <div aria-hidden className="absolute inset-0 bg-[#2a7ad0] mix-blend-multiply" />
@@ -79,21 +83,24 @@ export default function Hero() {
         />
         <p className="mb-5 text-[12px] font-medium tracking-[0.04em] text-white/75 lg:hidden">Hi, I'm Dany, the founder.</p>
         <p className="text-[14px] font-light uppercase tracking-[0.2em] text-white/85 sm:text-[20px] sm:tracking-[0.32em] lg:text-[26px] xl:text-[28px]">
-          Spotless Homes &amp; Offices
+          {christmas ? '🎄 Christmas Special 🎁' : 'Spotless Homes & Offices'}
         </p>
         <h1 className="mt-1 text-[30px] font-bold uppercase leading-tight tracking-[0.02em] text-white sm:text-[36px] lg:max-w-[640px] lg:text-[50px] lg:leading-[1.1] xl:max-w-[720px] xl:text-[58px]">
-          Waterbury &amp; Across Connecticut
+          {christmas ? 'Family Coming for Christmas?' : 'Waterbury & Across Connecticut'}
         </h1>
         <p className="mt-5 hidden max-w-[520px] text-[17px] leading-[1.7] text-white/85 lg:block xl:text-[18px]">
-          Recurring, deep and move-out cleaning by a team Dany trains herself.
+          {christmas ? 'Everyone knows how stressful it is to get the house ready for family. Book your first regular cleaning from $150 and get the oven-inside cleaning as our gift.' : 'Recurring, deep and move-out cleaning by a team Dany trains herself.'}
         </p>
         <button
           type="button"
           onClick={() => openQuote()}
           className="mt-8 inline-flex h-[52px] min-w-[180px] items-center justify-center rounded-full bg-white px-9 text-[13px] font-semibold uppercase tracking-[0.12em] text-site-blue shadow-[0_10px_30px_-10px_rgba(0,0,0,0.45)] transition-[transform,background-color] duration-300 ease-[var(--ease-settle)] hover:bg-[#eef5ff] active:scale-[0.98]"
         >
-          Free Quote
+          {christmas ? 'Get My Christmas Quote' : 'Free Quote'}
         </button>
+        <div className="mt-6 flex gap-2">
+          {[false, true].map((value) => (<button key={String(value)} type="button" aria-label={value ? 'Christmas promotion' : 'Main cover'} onClick={() => setChristmas(value)} className={`h-2.5 rounded-full transition-all ${christmas === value ? 'w-8 bg-white' : 'w-2.5 bg-white/40'}`} />))}
+        </div>
 
         {/* On a computer the two contacts sit top right in the header. On a
             phone or tablet the header has room only for the menu button, so
