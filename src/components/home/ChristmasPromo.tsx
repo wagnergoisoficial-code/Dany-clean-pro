@@ -22,7 +22,7 @@ export default function ChristmasPromo() {
         Everyone knows how stressful it is to get the house ready for family.
       </h2>
       <p className="mx-auto mt-4 max-w-[640px] text-[17px] leading-[1.7] text-white/85">
-        Book your first cleaning and get the oven-inside cleaning as our gift. First cleaning from $150, no judgment, just a clean home.
+        Book your first regular cleaning and get the oven-inside cleaning as our gift. First regular cleaning from $150, no judgment, just a clean home.
       </p>
       <div className="relative mx-auto mt-8 aspect-[4/3] w-full max-w-[760px] overflow-hidden rounded-3xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.6)]">
         {SLIDES.map((slide, i) => (
