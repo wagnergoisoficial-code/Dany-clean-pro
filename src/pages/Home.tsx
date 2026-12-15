@@ -1,5 +1,6 @@
 import { startTransition, useEffect, useState } from 'react';
 import Hero from '../components/home/Hero';
+import ChristmasPromo from '../components/home/ChristmasPromo';
 import ServiceStrip from '../components/home/ServiceStrip';
 import WhyChooseUs from '../components/home/WhyChooseUs';
 import Testimonials from '../components/home/Testimonials';
@@ -50,6 +51,7 @@ export default function Home() {
     <div className="font-site">
       <Hero />
       <ServiceStrip />
+      <ChristmasPromo />
       {rest ? (
         <>
           <WhyChooseUs />
